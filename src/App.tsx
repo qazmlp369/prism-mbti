@@ -1,12 +1,11 @@
-import { useCallback, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { LandingView } from './components/LandingView';
 import { PosterPreviewModal } from './components/PosterPreviewModal';
 import { QuizView } from './components/QuizView';
 import { ResultView } from './components/ResultView';
 import { TypeLibraryModal } from './components/TypeLibraryModal';
-import { UnmaskCeremony } from './components/UnmaskCeremony';
 import type { MbtiBaseType } from './data/cognitive';
-import { GITHUB_REPO_URL } from './data/portraits';
+import { GITHUB_REPO_URL, preloadPortrait } from './data/portraits';
 import type { QuizMode } from './data/questions';
 import { generatePosterDataUrl, triggerPngDownload } from './engine/poster';
 import { evaluateMbti } from './engine/scoring';
@@ -22,7 +21,7 @@ import {
 } from './engine/storage';
 import { analyzeEasterEgg, type QuestionBehavior } from './engine/telemetry';
 
-type ViewStage = 'landing' | 'quiz' | 'ceremony' | 'result';
+type ViewStage = 'landing' | 'quiz' | 'analyzing' | 'result';
 
 export function App() {
   const [stage, setStage] = useState<ViewStage>('landing');
@@ -52,6 +51,16 @@ export function App() {
   const [libraryFocus, setLibraryFocus] = useState<MbtiBaseType | null>(null);
   const [toastText, setToastText] = useState('');
   const toastTimerRef = useRef<number | null>(null);
+  const analyzeRunRef = useRef(0);
+
+  useEffect(() => {
+    return () => {
+      if (toastTimerRef.current !== null) {
+        window.clearTimeout(toastTimerRef.current);
+      }
+      analyzeRunRef.current += 1;
+    };
+  }, []);
 
   const showToast = useCallback((msg: string) => {
     setToastText(msg);
@@ -64,6 +73,7 @@ export function App() {
   }, []);
 
   const handleStartQuiz = useCallback((mode: QuizMode) => {
+    analyzeRunRef.current += 1;
     clearDraft();
     setDraft(null);
     setEggOpened(false);
@@ -79,6 +89,7 @@ export function App() {
 
   const handleResumeDraft = useCallback(() => {
     if (!draft) return;
+    analyzeRunRef.current += 1;
     setQuizSession({
       mode: draft.mode,
       initialIndex: draft.currentIndex,
@@ -139,8 +150,18 @@ export function App() {
       setActiveResult(record);
       setEggOpened(false);
       setHistory(saveHistoryResult(record));
-      setStage('ceremony');
+      setStage('analyzing');
       window.scrollTo({ top: 0, behavior: 'smooth' });
+
+      // 0.6s 极简棱镜析光并同步预加载人物立绘，随后自动直达深度报告
+      const runId = analyzeRunRef.current + 1;
+      analyzeRunRef.current = runId;
+      const minWait = new Promise<void>((resolve) => window.setTimeout(resolve, 620));
+      Promise.all([minWait, preloadPortrait(evaluation.baseType, 2200)]).then(() => {
+        if (analyzeRunRef.current !== runId) return;
+        setStage('result');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      });
     },
     [quizSession.mode],
   );
@@ -174,6 +195,7 @@ export function App() {
   }, [activeResult, posterDataUrl, showToast]);
 
   const handleOpenHistory = useCallback((record: StoredTestResult) => {
+    analyzeRunRef.current += 1;
     setActiveResult(record);
     setEggOpened(false);
     setStage('result');
@@ -199,13 +221,14 @@ export function App() {
         <div className="top-nav-inner">
           <div className="nav-left">
             <a href="../../" className="hall-back-link">
-              ← 产品大厅
+              ← <span className="hide-xs">产品</span>大厅
             </a>
             <span className="nav-divider" aria-hidden="true" />
             <button
               type="button"
               className="brand-home-btn"
               onClick={() => {
+                analyzeRunRef.current += 1;
                 setStage('landing');
                 window.scrollTo({ top: 0, behavior: 'smooth' });
               }}
@@ -275,15 +298,35 @@ export function App() {
           />
         )}
 
-        {stage === 'ceremony' && activeResult && (
-          <UnmaskCeremony
-            evaluation={activeResult.evaluation}
-            onEnterReport={() => {
-              setStage('result');
-              window.scrollTo({ top: 0, behavior: 'smooth' });
-            }}
-            onQuickPoster={() => handleOpenPoster(eggOpened)}
-          />
+        {stage === 'analyzing' && (
+          <div className="analyzing-page" role="status" aria-live="polite">
+            <div className="prism-loader" aria-hidden="true">
+              <div className="prism-ring" />
+              <svg className="prism-svg" viewBox="0 0 120 120" fill="none">
+                <path
+                  d="M60 18L22 92L60 74L98 92L60 18Z"
+                  stroke="url(#loaderGrad)"
+                  strokeWidth="2.4"
+                  fill="rgba(109,40,217,0.08)"
+                />
+                <path
+                  d="M60 18V74"
+                  stroke="url(#loaderGrad)"
+                  strokeWidth="1.6"
+                  strokeDasharray="3 3"
+                />
+                <defs>
+                  <linearGradient id="loaderGrad" x1="22" y1="18" x2="98" y2="92" gradientUnits="userSpaceOnUse">
+                    <stop offset="0%" stopColor="#6D28D9" />
+                    <stop offset="50%" stopColor="#0EA5E9" />
+                    <stop offset="100%" stopColor="#059669" />
+                  </linearGradient>
+                </defs>
+              </svg>
+            </div>
+            <h2 className="analyzing-title">棱镜析光中</h2>
+            <p className="analyzing-step">正在校准五维正反向连续谱与荣格八维栈…</p>
+          </div>
         )}
 
         {stage === 'result' && activeResult && (
@@ -293,10 +336,6 @@ export function App() {
             eggOpened={eggOpened}
             onEggOpenedChange={setEggOpened}
             onOpenPoster={handleOpenPoster}
-            onReplayCeremony={() => {
-              setStage('ceremony');
-              window.scrollTo({ top: 0, behavior: 'smooth' });
-            }}
             onRetake={() => handleStartQuiz(activeResult.mode)}
             onBackHome={() => {
               setStage('landing');

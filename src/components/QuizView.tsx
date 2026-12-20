@@ -194,8 +194,8 @@ export function QuizView({
   return (
     <div className="quiz-page">
       <div className="quiz-topbar">
-        <button type="button" className="btn-ghost btn-sm" onClick={onExit}>
-          ← 暂存并返回首页
+        <button type="button" className="btn-ghost btn-sm quiz-exit-btn" onClick={onExit}>
+          ← <span className="hide-xs">暂存并</span>返回首页
         </button>
 
         <div className="quiz-progress-meta">
@@ -273,7 +273,9 @@ export function QuizView({
                   </strong>
                 </>
               ) : (
-                <span className="readout-muted">点击圆点或按数字键 1 ~ 7 作答</span>
+                <span className="readout-muted">
+                  点击上方圆点<span className="hide-xs">或按数字键 1 ~ 7 </span>作答
+                </span>
               )}
             </div>
           </div>

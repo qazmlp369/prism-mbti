@@ -12,7 +12,6 @@ interface ResultViewProps {
   eggOpened: boolean;
   onEggOpenedChange: (opened: boolean) => void;
   onOpenPoster: (includeEggTitle: boolean) => void;
-  onReplayCeremony: () => void;
   onRetake: () => void;
   onBackHome: () => void;
   onInspectType: (code: MbtiBaseType) => void;
@@ -27,7 +26,6 @@ export function ResultView({
   eggOpened,
   onEggOpenedChange,
   onOpenPoster,
-  onReplayCeremony,
   onRetake,
   onBackHome,
   onInspectType,
@@ -96,14 +94,6 @@ export function ResultView({
             <span className="result-mode-pill">
               {evaluation.mode === 'full' ? '60 题专业完整版' : '28 题快速精简版'}
             </span>
-            <button
-              type="button"
-              className="result-replay-pill"
-              onClick={onReplayCeremony}
-              title="重新体验川剧变脸揭晓动效"
-            >
-              ✦ 重温川剧变脸
-            </button>
           </div>
         </div>
 
@@ -436,9 +426,6 @@ export function ResultView({
           onClick={() => onOpenPoster(eggOpened)}
         >
           {eggOpened ? '生成含彩蛋与人物的高清海报' : '预览并保存人物高清海报'}
-        </button>
-        <button type="button" className="btn-secondary" onClick={onReplayCeremony}>
-          重温川剧变脸
         </button>
         <button type="button" className="btn-secondary" onClick={onRetake}>
           重新测评

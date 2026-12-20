@@ -369,7 +369,7 @@ export async function generatePosterDataUrl(
   ctx.fillText(
     includeEggTitle
       ? `✦ 潜意识彩蛋称号 · ${easterEgg.hiddenTitle}`
-      : '✦ 棱镜温柔观察 · 揭面后的真实回响',
+      : '✦ 棱镜温柔观察 · 致此刻真实的你',
     cardX + 84,
     eggY + 54,
   );
