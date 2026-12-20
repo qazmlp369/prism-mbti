@@ -12,6 +12,7 @@ import { evaluateMbti } from './engine/scoring';
 import {
   clearDraft,
   deleteHistoryResult,
+  hasDraftProgress,
   loadDraft,
   loadHistory,
   saveDraft,
@@ -24,21 +25,41 @@ import { analyzeEasterEgg, type QuestionBehavior } from './engine/telemetry';
 type ViewStage = 'landing' | 'quiz' | 'analyzing' | 'result';
 
 export function App() {
-  const [stage, setStage] = useState<ViewStage>('landing');
-  const [draft, setDraft] = useState<QuizDraft | null>(() => loadDraft());
+  // 初始化时只读取一次草稿：若有未完成进度，重新进入/刷新时直接自动跳回上次那道题
+  const initialDraftRef = useRef<QuizDraft | null | undefined>(undefined);
+  if (initialDraftRef.current === undefined) {
+    initialDraftRef.current = loadDraft();
+  }
+  const initialDraft = initialDraftRef.current;
+  const shouldAutoResume = hasDraftProgress(initialDraft);
+
+  const [stage, setStage] = useState<ViewStage>(() => (shouldAutoResume ? 'quiz' : 'landing'));
+  const [draft, setDraft] = useState<QuizDraft | null>(() => initialDraft);
   const [history, setHistory] = useState<StoredTestResult[]>(() => loadHistory());
 
   const [quizSession, setQuizSession] = useState<{
+    sessionKey: number;
     mode: QuizMode;
     initialIndex: number;
     initialAnswers: Record<number, number>;
     initialBehaviors: Record<number, QuestionBehavior>;
-  }>({
-    mode: 'full',
-    initialIndex: 0,
-    initialAnswers: {},
-    initialBehaviors: {},
-  });
+  }>(() =>
+    shouldAutoResume && initialDraft
+      ? {
+          sessionKey: 1,
+          mode: initialDraft.mode,
+          initialIndex: initialDraft.currentIndex,
+          initialAnswers: initialDraft.answers,
+          initialBehaviors: initialDraft.behaviors,
+        }
+      : {
+          sessionKey: 1,
+          mode: 'full',
+          initialIndex: 0,
+          initialAnswers: {},
+          initialBehaviors: {},
+        },
+  );
 
   const [activeResult, setActiveResult] = useState<StoredTestResult | null>(null);
   const [eggOpened, setEggOpened] = useState(false);
@@ -52,15 +73,7 @@ export function App() {
   const [toastText, setToastText] = useState('');
   const toastTimerRef = useRef<number | null>(null);
   const analyzeRunRef = useRef(0);
-
-  useEffect(() => {
-    return () => {
-      if (toastTimerRef.current !== null) {
-        window.clearTimeout(toastTimerRef.current);
-      }
-      analyzeRunRef.current += 1;
-    };
-  }, []);
+  const quizHistoryPushedRef = useRef(false);
 
   const showToast = useCallback((msg: string) => {
     setToastText(msg);
@@ -69,33 +82,97 @@ export function App() {
     }
     toastTimerRef.current = window.setTimeout(() => {
       setToastText('');
-    }, 2400);
+    }, 2600);
   }, []);
 
-  const handleStartQuiz = useCallback((mode: QuizMode) => {
-    analyzeRunRef.current += 1;
-    clearDraft();
-    setDraft(null);
-    setEggOpened(false);
-    setQuizSession({
-      mode,
-      initialIndex: 0,
-      initialAnswers: {},
-      initialBehaviors: {},
-    });
-    setStage('quiz');
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  }, []);
+  // 自动恢复上次未完成测评时给出友好轻提示
+  useEffect(() => {
+    if (shouldAutoResume && initialDraft) {
+      const answered = Object.keys(initialDraft.answers).length;
+      const total = initialDraft.mode === 'quick' ? 28 : 60;
+      showToast(`已为你恢复上次进度（已完成 ${answered}/${total} 题）`);
+    }
+    return () => {
+      if (toastTimerRef.current !== null) {
+        window.clearTimeout(toastTimerRef.current);
+      }
+      analyzeRunRef.current += 1;
+    };
+  }, [initialDraft, shouldAutoResume, showToast]);
+
+  // 答题页温和接管手机侧滑返回：自动保进度并平稳退回首页，避免一下把网页滑没
+  useEffect(() => {
+    if (stage !== 'quiz') {
+      quizHistoryPushedRef.current = false;
+      return;
+    }
+
+    if (!quizHistoryPushedRef.current) {
+      try {
+        window.history.pushState({ prismStage: 'quiz' }, '');
+        quizHistoryPushedRef.current = true;
+      } catch {
+        // ignore
+      }
+    }
+
+    const handlePopState = () => {
+      quizHistoryPushedRef.current = false;
+      setStage('landing');
+      showToast('已为你自动保存进度，随时可继续作答');
+    };
+
+    window.addEventListener('popstate', handlePopState);
+    return () => {
+      window.removeEventListener('popstate', handlePopState);
+    };
+  }, [stage, showToast]);
+
+  const handleStartQuiz = useCallback(
+    (mode: QuizMode, forceRestart = false) => {
+      analyzeRunRef.current += 1;
+
+      // 同模式且已有未完成草稿时，默认无缝续答，绝不误清空进度
+      if (!forceRestart && hasDraftProgress(draft) && draft.mode === mode) {
+        setQuizSession((prev) => ({
+          sessionKey: prev.sessionKey + 1,
+          mode: draft.mode,
+          initialIndex: draft.currentIndex,
+          initialAnswers: draft.answers,
+          initialBehaviors: draft.behaviors,
+        }));
+        setStage('quiz');
+        showToast('已继续上次未完成进度');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        return;
+      }
+
+      clearDraft();
+      setDraft(null);
+      setEggOpened(false);
+      setQuizSession((prev) => ({
+        sessionKey: prev.sessionKey + 1,
+        mode,
+        initialIndex: 0,
+        initialAnswers: {},
+        initialBehaviors: {},
+      }));
+      setStage('quiz');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    },
+    [draft, showToast],
+  );
 
   const handleResumeDraft = useCallback(() => {
-    if (!draft) return;
+    if (!hasDraftProgress(draft)) return;
     analyzeRunRef.current += 1;
-    setQuizSession({
+    setQuizSession((prev) => ({
+      sessionKey: prev.sessionKey + 1,
       mode: draft.mode,
       initialIndex: draft.currentIndex,
       initialAnswers: draft.answers,
       initialBehaviors: draft.behaviors,
-    });
+    }));
     setStage('quiz');
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }, [draft]);
@@ -112,6 +189,7 @@ export function App() {
       answers: Record<number, number>,
       behaviors: Record<number, QuestionBehavior>,
     ) => {
+      if (Object.keys(answers).length === 0) return;
       const nextDraft: QuizDraft = {
         mode: quizSession.mode,
         currentIndex: index,
@@ -230,6 +308,9 @@ export function App() {
               onClick={() => {
                 analyzeRunRef.current += 1;
                 setStage('landing');
+                if (stage === 'quiz' && hasDraftProgress(draft)) {
+                  showToast('答题进度已自动暂存，随时可继续');
+                }
                 window.scrollTo({ top: 0, behavior: 'smooth' });
               }}
             >
@@ -271,7 +352,7 @@ export function App() {
           <LandingView
             draft={draft}
             history={history}
-            onStartQuiz={handleStartQuiz}
+            onStartQuiz={(mode) => handleStartQuiz(mode, false)}
             onResumeDraft={handleResumeDraft}
             onDiscardDraft={handleDiscardDraft}
             onOpenHistory={handleOpenHistory}
@@ -285,6 +366,7 @@ export function App() {
 
         {stage === 'quiz' && (
           <QuizView
+            key={`${quizSession.mode}-${quizSession.sessionKey}`}
             mode={quizSession.mode}
             initialIndex={quizSession.initialIndex}
             initialAnswers={quizSession.initialAnswers}
@@ -336,7 +418,7 @@ export function App() {
             eggOpened={eggOpened}
             onEggOpenedChange={setEggOpened}
             onOpenPoster={handleOpenPoster}
-            onRetake={() => handleStartQuiz(activeResult.mode)}
+            onRetake={() => handleStartQuiz(activeResult.mode, true)}
             onBackHome={() => {
               setStage('landing');
               window.scrollTo({ top: 0, behavior: 'smooth' });

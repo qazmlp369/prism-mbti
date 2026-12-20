@@ -40,8 +40,11 @@ export function QuizView({
 
   const questionStartRef = useRef<number>(Date.now());
   const autoTimerRef = useRef<number | null>(null);
+  const pendingAdvanceIndexRef = useRef<number | null>(null);
+  const currentIndexRef = useRef(currentIndex);
   const answersRef = useRef(answers);
   const behaviorsRef = useRef(behaviors);
+  currentIndexRef.current = currentIndex;
   answersRef.current = answers;
   behaviorsRef.current = behaviors;
 
@@ -76,6 +79,20 @@ export function QuizView({
     [],
   );
 
+  const persistSnapshot = useCallback(
+    (indexOverride?: number) => {
+      if (Object.keys(answersRef.current).length === 0) return;
+      const updated = commitCurrentDwell(currentQuestion.id, behaviorsRef.current);
+      behaviorsRef.current = updated;
+      onProgressChange(
+        indexOverride ?? pendingAdvanceIndexRef.current ?? currentIndexRef.current,
+        answersRef.current,
+        updated,
+      );
+    },
+    [commitCurrentDwell, currentQuestion.id, onProgressChange],
+  );
+
   useEffect(() => {
     questionStartRef.current = Date.now();
     const handleVisibility = () => {
@@ -83,18 +100,28 @@ export function QuizView({
         const updated = commitCurrentDwell(currentQuestion.id, behaviorsRef.current);
         behaviorsRef.current = updated;
         setBehaviors(updated);
+        if (Object.keys(answersRef.current).length > 0) {
+          onProgressChange(currentIndexRef.current, answersRef.current, updated);
+        }
       } else {
         questionStartRef.current = Date.now();
       }
     };
+    const handlePageHide = () => {
+      persistSnapshot();
+    };
     document.addEventListener('visibilitychange', handleVisibility);
+    window.addEventListener('pagehide', handlePageHide);
+    window.addEventListener('beforeunload', handlePageHide);
     return () => {
       document.removeEventListener('visibilitychange', handleVisibility);
+      window.removeEventListener('pagehide', handlePageHide);
+      window.removeEventListener('beforeunload', handlePageHide);
       if (autoTimerRef.current !== null) {
         window.clearTimeout(autoTimerRef.current);
       }
     };
-  }, [currentQuestion.id, commitCurrentDwell]);
+  }, [currentQuestion.id, commitCurrentDwell, onProgressChange, persistSnapshot]);
 
   const navigateTo = useCallback(
     (targetIndex: number) => {
@@ -102,6 +129,7 @@ export function QuizView({
         window.clearTimeout(autoTimerRef.current);
         autoTimerRef.current = null;
       }
+      pendingAdvanceIndexRef.current = null;
       const clamped = Math.min(Math.max(0, targetIndex), questions.length - 1);
       if (clamped === currentIndex) return;
 
@@ -121,6 +149,7 @@ export function QuizView({
         window.clearTimeout(autoTimerRef.current);
         autoTimerRef.current = null;
       }
+      pendingAdvanceIndexRef.current = null;
 
       const qId = currentQuestion.id;
       const withDwell = commitCurrentDwell(qId, behaviorsRef.current);
@@ -149,10 +178,13 @@ export function QuizView({
       setBehaviors(nextBehaviors);
 
       const nextIndex = currentIndex < questions.length - 1 ? currentIndex + 1 : currentIndex;
-      onProgressChange(nextIndex, nextAnswers, nextBehaviors);
+      const savedIndex = autoAdvance ? nextIndex : currentIndex;
+      onProgressChange(savedIndex, nextAnswers, nextBehaviors);
 
       if (autoAdvance && currentIndex < questions.length - 1) {
+        pendingAdvanceIndexRef.current = nextIndex;
         autoTimerRef.current = window.setTimeout(() => {
+          pendingAdvanceIndexRef.current = null;
           setCurrentIndex(nextIndex);
           setTransitionKey((k) => k + 1);
           questionStartRef.current = Date.now();
@@ -194,7 +226,14 @@ export function QuizView({
   return (
     <div className="quiz-page">
       <div className="quiz-topbar">
-        <button type="button" className="btn-ghost btn-sm quiz-exit-btn" onClick={onExit}>
+        <button
+          type="button"
+          className="btn-ghost btn-sm quiz-exit-btn"
+          onClick={() => {
+            persistSnapshot();
+            onExit();
+          }}
+        >
           ← <span className="hide-xs">暂存并</span>返回首页
         </button>
 

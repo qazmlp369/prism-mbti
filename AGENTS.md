@@ -5,7 +5,7 @@
 ## 项目概况
 
 - **应用名称**：棱镜人格 · MBTI 深度测评（`prism-mbti` / slug `mbti-test`）
-- **当前版本**：`v1.3.0`（MIT License）
+- **当前版本**：`v1.3.1`（MIT License）
 - **技术栈**：Vite 6 + React 19 + TypeScript + Vitest + sharp（开发期图片处理），纯前端本地离线计算，无后端与隐私上传
 - **在线体验**：https://qazmlp369.github.io/my-products-site/apps/mbti-test/
 - **开源双仓**：

@@ -92,7 +92,9 @@ export function LandingView({
               className="btn-primary btn-lg mode-cta"
               onClick={() => onStartQuiz('full')}
             >
-              开始 60 题专业测评
+              {draft && draft.mode === 'full' && draftAnsweredCount > 0
+                ? `继续上次进度（已完成 ${draftAnsweredCount}/60 题）`
+                : '开始 60 题专业测评'}
               <span aria-hidden="true">→</span>
             </button>
           </article>
@@ -116,7 +118,9 @@ export function LandingView({
               className="btn-secondary btn-lg mode-cta"
               onClick={() => onStartQuiz('quick')}
             >
-              开始 28 题快速测评
+              {draft && draft.mode === 'quick' && draftAnsweredCount > 0
+                ? `继续上次进度（已完成 ${draftAnsweredCount}/28 题）`
+                : '开始 28 题快速测评'}
               <span aria-hidden="true">→</span>
             </button>
           </article>
