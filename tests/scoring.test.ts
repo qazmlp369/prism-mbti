@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { COGNITIVE_FUNCTIONS, TYPE_FUNCTION_STACKS } from '../src/data/cognitive';
+import { getPortraitUrl } from '../src/data/portraits';
 import { getQuestionsByMode, QUESTIONS, type DimensionKey } from '../src/data/questions';
 import { ALL_MBTI_TYPES, MBTI_PROFILES } from '../src/data/types';
 import { evaluateMbti } from '../src/engine/scoring';
@@ -59,6 +60,9 @@ describe('心理测量题库结构与均衡性校验', () => {
       ];
       expect(new Set(allEight).size).toBe(8);
       allEight.forEach((fn) => expect(COGNITIVE_FUNCTIONS[fn]).toBeDefined());
+
+      const portraitUrl = getPortraitUrl(code);
+      expect(portraitUrl).toBe(`./portraits/${code.toLowerCase()}.webp`);
     });
   });
 });

@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { COGNITIVE_FUNCTIONS, STACK_ROLE_LABELS, TYPE_FUNCTION_STACKS, type MbtiBaseType } from '../data/cognitive';
+import { getPortraitUrl } from '../data/portraits';
 import { GROUP_THEMES, MBTI_PROFILES } from '../data/types';
-import { downloadPosterPng } from '../engine/poster';
 import { DIMENSION_META, type MbtiEvaluation } from '../engine/scoring';
 import type { EasterEggReport } from '../engine/telemetry';
 import { EasterEggEnvelope } from './EasterEggEnvelope';
@@ -9,6 +9,10 @@ import { EasterEggEnvelope } from './EasterEggEnvelope';
 interface ResultViewProps {
   evaluation: MbtiEvaluation;
   easterEgg: EasterEggReport;
+  eggOpened: boolean;
+  onEggOpenedChange: (opened: boolean) => void;
+  onOpenPoster: (includeEggTitle: boolean) => void;
+  onReplayCeremony: () => void;
   onRetake: () => void;
   onBackHome: () => void;
   onInspectType: (code: MbtiBaseType) => void;
@@ -20,21 +24,21 @@ const DIM_ORDER = ['EI', 'SN', 'TF', 'JP', 'AT'] as const;
 export function ResultView({
   evaluation,
   easterEgg,
+  eggOpened,
+  onEggOpenedChange,
+  onOpenPoster,
+  onReplayCeremony,
   onRetake,
   onBackHome,
   onInspectType,
   onToast,
 }: ResultViewProps) {
-  const [eggOpened, setEggOpened] = useState(false);
+  const [portraitLoaded, setPortraitLoaded] = useState(false);
 
   const profile = MBTI_PROFILES[evaluation.baseType];
   const theme = GROUP_THEMES[profile.group];
   const stack = TYPE_FUNCTION_STACKS[evaluation.baseType];
-
-  const handleSavePoster = () => {
-    const ok = downloadPosterPng(evaluation, easterEgg, eggOpened);
-    onToast(ok ? '已生成并保存高清人格海报 PNG' : '当前浏览器暂不支持导出海报');
-  };
+  const portraitSrc = getPortraitUrl(evaluation.baseType);
 
   const handleCopySummary = () => {
     const dimsText = DIM_ORDER.map((key) => {
@@ -81,44 +85,74 @@ export function ResultView({
         } as React.CSSProperties
       }
     >
-      {/* 顶部阵营高定 Hero 舞台 */}
+      {/* 顶部高定人物杂志双栏 Hero 舞台 */}
       <section className="result-hero" style={{ background: theme.gradient }}>
         <div className="result-hero-glow" aria-hidden="true" />
         <div className="result-hero-top">
           <span className="result-group-pill">
             {theme.name} · 人群参考 {profile.rarity}
           </span>
-          <span className="result-mode-pill">
-            {evaluation.mode === 'full' ? '60 题专业完整版' : '28 题快速精简版'}
-          </span>
+          <div className="result-top-right">
+            <span className="result-mode-pill">
+              {evaluation.mode === 'full' ? '60 题专业完整版' : '28 题快速精简版'}
+            </span>
+            <button
+              type="button"
+              className="result-replay-pill"
+              onClick={onReplayCeremony}
+              title="重新体验摘下面具的揭晓动效"
+            >
+              ✦ 重温摘面具仪式
+            </button>
+          </div>
         </div>
 
-        <div className="result-hero-main">
-          <div className="result-code-wrap">
-            <h1 className="result-code">{evaluation.fullCode}</h1>
-            <div className="result-name-group">
-              <strong className="result-cn-name">{profile.name}</strong>
-              <span className="result-en-name">{profile.englishName}</span>
-              <span className="result-identity-tag">
-                {evaluation.identity === 'A' ? 'A · 笃定平稳型' : 'T · 谨慎敏锐型'}
-              </span>
+        <div className="result-hero-split">
+          <div className="result-hero-main">
+            <div className="result-code-wrap">
+              <h1 className="result-code">{evaluation.fullCode}</h1>
+              <div className="result-name-group">
+                <strong className="result-cn-name">{profile.name}</strong>
+                <span className="result-en-name">{profile.englishName}</span>
+                <span className="result-identity-tag">
+                  {evaluation.identity === 'A' ? 'A · 笃定平稳型' : 'T · 谨慎敏锐型'}
+                </span>
+              </div>
+            </div>
+
+            <p className="result-oneliner">{profile.oneLiner}</p>
+            <p className="result-motto">“{profile.motto}”</p>
+
+            <div className="result-hero-actions">
+              <button
+                type="button"
+                className="btn-hero-solid"
+                onClick={() => onOpenPoster(eggOpened)}
+              >
+                预览并保存人物海报
+              </button>
+              <button type="button" className="btn-hero-glass" onClick={handleCopySummary}>
+                复制结果摘要
+              </button>
+              <button type="button" className="btn-hero-glass" onClick={scrollToEgg}>
+                {eggOpened ? '查看潜意识彩蛋 ↓' : '拆封文末小彩蛋 ✉'}
+              </button>
             </div>
           </div>
 
-          <p className="result-oneliner">{profile.oneLiner}</p>
-          <p className="result-motto">“{profile.motto}”</p>
-        </div>
-
-        <div className="result-hero-actions">
-          <button type="button" className="btn-hero-solid" onClick={handleSavePoster}>
-            保存高清结果海报
-          </button>
-          <button type="button" className="btn-hero-glass" onClick={handleCopySummary}>
-            复制结果摘要
-          </button>
-          <button type="button" className="btn-hero-glass" onClick={scrollToEgg}>
-            {eggOpened ? '查看潜意识彩蛋 ↓' : '拆封文末小彩蛋 ✉'}
-          </button>
+          <div className="result-portrait-showcase">
+            <div className={`result-portrait-card ${portraitLoaded ? 'loaded' : ''}`}>
+              <img
+                src={portraitSrc}
+                alt={`${profile.code} ${profile.name} 动漫人物立绘`}
+                onLoad={() => setPortraitLoaded(true)}
+              />
+              <div className="result-portrait-tag">
+                <span>{profile.code}</span>
+                <em>{profile.name}</em>
+              </div>
+            </div>
+          </div>
         </div>
       </section>
 
@@ -390,14 +424,21 @@ export function ResultView({
         easterEgg={easterEgg}
         theme={theme}
         isOpened={eggOpened}
-        onOpen={() => setEggOpened(true)}
+        onOpen={() => onEggOpenedChange(true)}
         onCopyWhisper={handleCopyWhisper}
       />
 
       {/* 底部操作条 */}
       <div className="result-footer-actions">
-        <button type="button" className="btn-primary" onClick={handleSavePoster}>
-          {eggOpened ? '保存含彩蛋称号的高清海报' : '保存高清人格海报'}
+        <button
+          type="button"
+          className="btn-primary"
+          onClick={() => onOpenPoster(eggOpened)}
+        >
+          {eggOpened ? '生成含彩蛋与人物的高清海报' : '预览并保存人物高清海报'}
+        </button>
+        <button type="button" className="btn-secondary" onClick={onReplayCeremony}>
+          重温摘面具仪式
         </button>
         <button type="button" className="btn-secondary" onClick={onRetake}>
           重新测评

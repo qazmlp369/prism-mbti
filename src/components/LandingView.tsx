@@ -1,3 +1,4 @@
+import { getPortraitUrl, GITHUB_REPO_URL } from '../data/portraits';
 import type { QuizMode } from '../data/questions';
 import { GROUP_THEMES, MBTI_PROFILES } from '../data/types';
 import type { QuizDraft, StoredTestResult } from '../engine/storage';
@@ -177,14 +178,21 @@ export function LandingView({
                     className="history-card-main"
                     onClick={() => onOpenHistory(item)}
                   >
-                    <span
-                      className="history-code-pill"
-                      style={{ background: theme.softBg, color: theme.accent }}
-                    >
-                      {item.evaluation.fullCode}
-                    </span>
+                    <img
+                      src={getPortraitUrl(item.evaluation.baseType)}
+                      alt=""
+                      className="history-avatar"
+                    />
                     <div className="history-info">
-                      <strong>{profile.name}</strong>
+                      <div className="history-info-top">
+                        <span
+                          className="history-code-inline"
+                          style={{ background: theme.softBg, color: theme.accent }}
+                        >
+                          {item.evaluation.fullCode}
+                        </span>
+                        <strong>{profile.name}</strong>
+                      </div>
                       <span>
                         {item.mode === 'full' ? '60题专业版' : '28题快速版'} ·{' '}
                         {formatDateLabel(item.createdAt)}
@@ -219,7 +227,10 @@ export function LandingView({
       </section>
 
       <footer className="page-footnote">
-        说明：本测评基于荣格心理类型理论与当代五维度连续谱自研题库，用于自我探索与团队沟通参考，不替代专业临床心理诊断。所有作答记录仅存储于您的设备本地。
+        说明：本测评基于荣格心理类型理论与当代五维度连续谱自研题库，用于自我探索与团队沟通参考，不替代专业临床心理诊断。所有作答记录仅存储于您的设备本地。 ·{' '}
+        <a href={GITHUB_REPO_URL} target="_blank" rel="noopener noreferrer">
+          MIT 开源源码
+        </a>
       </footer>
     </div>
   );

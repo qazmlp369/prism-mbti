@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { COGNITIVE_FUNCTIONS, TYPE_FUNCTION_STACKS, type MbtiBaseType } from '../data/cognitive';
+import { getPortraitUrl } from '../data/portraits';
 import { ALL_MBTI_TYPES, GROUP_THEMES, MBTI_PROFILES, type TemperamentGroup } from '../data/types';
 
 interface TypeLibraryModalProps {
@@ -38,7 +39,7 @@ export function TypeLibraryModal({ initialType, onClose }: TypeLibraryModalProps
       className="modal-backdrop"
       role="dialog"
       aria-modal="true"
-      aria-label="16 型人格全景图鉴"
+      aria-label="16 型人格全景画册图鉴"
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
@@ -46,8 +47,8 @@ export function TypeLibraryModal({ initialType, onClose }: TypeLibraryModalProps
       <div className="library-dialog">
         <div className="library-head">
           <div>
-            <h2>16 型人格全景图鉴</h2>
-            <p>按四大阵营快速浏览任意人格核心画像与荣格功能栈</p>
+            <h2>16 型人格动漫人物画册</h2>
+            <p>按四大阵营浏览 16 种独立动漫人设、核心画像与荣格功能栈</p>
           </div>
           <button type="button" className="modal-close-btn" aria-label="关闭图鉴" onClick={onClose}>
             ×
@@ -77,8 +78,16 @@ export function TypeLibraryModal({ initialType, onClose }: TypeLibraryModalProps
                         }
                         onClick={() => setSelected(code)}
                       >
-                        <strong>{code}</strong>
-                        <span>{MBTI_PROFILES[code].name}</span>
+                        <img
+                          src={getPortraitUrl(code)}
+                          alt=""
+                          loading="lazy"
+                          className="lib-type-avatar"
+                        />
+                        <div className="lib-type-text">
+                          <strong>{code}</strong>
+                          <span>{MBTI_PROFILES[code].name}</span>
+                        </div>
                       </button>
                     ))}
                   </div>
@@ -89,17 +98,22 @@ export function TypeLibraryModal({ initialType, onClose }: TypeLibraryModalProps
 
           <div className="library-detail">
             <div className="lib-detail-banner" style={{ background: theme.gradient }}>
-              <span className="lib-detail-group">
-                {theme.name} · {profile.rarity}
-              </span>
-              <div className="lib-detail-title-row">
-                <h3>{profile.code}</h3>
-                <div>
-                  <strong>{profile.name}</strong>
-                  <span>{profile.englishName}</span>
+              <div className="lib-detail-banner-text">
+                <span className="lib-detail-group">
+                  {theme.name} · {profile.rarity}
+                </span>
+                <div className="lib-detail-title-row">
+                  <h3>{profile.code}</h3>
+                  <div>
+                    <strong>{profile.name}</strong>
+                    <span>{profile.englishName}</span>
+                  </div>
                 </div>
+                <p>{profile.oneLiner}</p>
               </div>
-              <p>{profile.oneLiner}</p>
+              <div className="lib-detail-portrait">
+                <img src={getPortraitUrl(selected)} alt={`${profile.code} ${profile.name} 动漫立绘`} />
+              </div>
             </div>
 
             <div className="lib-detail-content">

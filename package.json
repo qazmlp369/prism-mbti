@@ -1,13 +1,21 @@
 {
-  "name": "mbti-test",
-  "version": "1.0.0",
-  "private": true,
+  "name": "prism-mbti",
+  "version": "1.1.0",
+  "private": false,
+  "license": "MIT",
   "type": "module",
-  "description": "棱镜人格 · MBTI 深度测评（双模式真实心理测量 + 荣格八维 + 潜意识观察彩蛋）",
+  "description": "棱镜人格 · MBTI 深度测评（双模式真实心理测量 + 16 型动漫人设 + 互动摘面具仪式 + 带人物超清海报 + 潜意识观察彩蛋）",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/qazmlp369/prism-mbti.git"
+  },
+  "homepage": "https://qazmlp369.github.io/my-products-site/apps/mbti-test/",
   "scripts": {
     "dev": "vite",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
+    "portraits:build": "node scripts/generate-portraits.mjs",
+    "portraits:sync": "node scripts/generate-portraits.mjs --use-raw",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview"
   },
@@ -19,6 +27,7 @@
     "@types/react": "^19.0.0",
     "@types/react-dom": "^19.0.0",
     "@vitejs/plugin-react": "^4.3.4",
+    "sharp": "^0.34.5",
     "typescript": "^5.7.3",
     "vite": "^6.1.0",
     "vitest": "^3.0.6"
