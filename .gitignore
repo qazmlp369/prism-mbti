@@ -1,6 +1,7 @@
 node_modules/
 dist/
 raw-portraits/
+.local-handoff.md
 .env
 .env.*
 *.log
