@@ -453,7 +453,7 @@ export const MBTI_PROFILES: Record<MbtiBaseType, MbtiProfile> = {
       recovery: '把担忧全部落到纸面，区分“可控变量”与“不可控猜测”，先恢复熟悉的日常作息和可验证的小步行动。',
     },
     relationships: {
-      style: '细水长流、笃定专一，也许不擅花哨浪漫，却会把对方生活的点滴安稳稳稳接住。',
+      style: '细水长流、笃定专一，也许不擅花哨浪漫，却会把对方生活的点滴稳稳接住。',
       idealMatches: ['ESFP', 'ESTP'],
       growthTip: '偶尔打破一次常规安排，或者直接夸一句对方今天很好看，会让平淡日子瞬间发光。',
     },

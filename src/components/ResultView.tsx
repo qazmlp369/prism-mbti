@@ -100,9 +100,9 @@ export function ResultView({
               type="button"
               className="result-replay-pill"
               onClick={onReplayCeremony}
-              title="重新体验摘下面具的揭晓动效"
+              title="重新体验川剧变脸揭晓动效"
             >
-              ✦ 重温摘面具仪式
+              ✦ 重温川剧变脸
             </button>
           </div>
         </div>
@@ -438,7 +438,7 @@ export function ResultView({
           {eggOpened ? '生成含彩蛋与人物的高清海报' : '预览并保存人物高清海报'}
         </button>
         <button type="button" className="btn-secondary" onClick={onReplayCeremony}>
-          重温摘面具仪式
+          重温川剧变脸
         </button>
         <button type="button" className="btn-secondary" onClick={onRetake}>
           重新测评

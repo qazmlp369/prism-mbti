@@ -55,6 +55,88 @@ function drawCoverImage(
   ctx.restore();
 }
 
+const NO_LINE_START_CHARS = new Set(
+  Array.from('，。、；：！？）》」』”’·…—％%.,;:!?)]}'),
+);
+const NO_LINE_END_CHARS = new Set(Array.from('（《「『“‘([{'));
+
+function trimWithEllipsis(
+  line: string,
+  maxWidth: number,
+  measureWidth: (text: string) => number,
+): string {
+  const chars = Array.from(line);
+  while (chars.length > 1) {
+    const candidate = `${chars.join('')}…`;
+    if (measureWidth(candidate) <= maxWidth && !NO_LINE_END_CHARS.has(chars[chars.length - 1])) {
+      return candidate;
+    }
+    chars.pop();
+  }
+  return `${chars.join('')}…`;
+}
+
+/**
+ * 中文友好断行（带行首避头标点与行尾避尾标点禁则）
+ */
+export function wrapTextLines(
+  text: string,
+  maxWidth: number,
+  measureWidth: (text: string) => number,
+  maxLines = 4,
+): string[] {
+  const chars = Array.from(text);
+  const lines: string[] = [];
+  let lineChars: string[] = [];
+
+  for (let i = 0; i < chars.length; i += 1) {
+    const ch = chars[i];
+    const testStr = `${lineChars.join('')}${ch}`;
+
+    if (measureWidth(testStr) <= maxWidth || lineChars.length === 0) {
+      lineChars.push(ch);
+      continue;
+    }
+
+    // 已经到达最后一行上限且仍有后续字符，截断并补省略号
+    if (lines.length + 1 >= maxLines) {
+      lines.push(trimWithEllipsis(lineChars.join(''), maxWidth, measureWidth));
+      return lines;
+    }
+
+    let splitIdx = lineChars.length;
+    if (NO_LINE_START_CHARS.has(ch)) {
+      // 将末尾连续避头标点及其前一个正文字符一并带入下一行，避免孤立标点落到行首
+      let idx = lineChars.length - 1;
+      while (idx > 0 && NO_LINE_START_CHARS.has(lineChars[idx])) {
+        idx -= 1;
+      }
+      while (idx > 0 && NO_LINE_END_CHARS.has(lineChars[idx - 1])) {
+        idx -= 1;
+      }
+      if (idx > 0) {
+        splitIdx = idx;
+      }
+    } else {
+      // 避免前引号/前括号孤立留在行尾
+      let idx = lineChars.length;
+      while (idx > 1 && NO_LINE_END_CHARS.has(lineChars[idx - 1])) {
+        idx -= 1;
+      }
+      splitIdx = idx;
+    }
+
+    lines.push(lineChars.slice(0, splitIdx).join(''));
+    lineChars = [...lineChars.slice(splitIdx), ch];
+  }
+
+  if (lineChars.length > 0) {
+    lines.push(lineChars.join(''));
+  }
+
+  return lines;
+}
+
 function drawWrappedText(
   ctx: CanvasRenderingContext2D,
   text: string,
@@ -64,28 +146,10 @@ function drawWrappedText(
   lineHeight: number,
   maxLines = 4,
 ): number {
-  const chars = Array.from(text);
-  let line = '';
+  const lines = wrapTextLines(text, maxWidth, (s) => ctx.measureText(s).width, maxLines);
   let currentY = y;
-  let linesDrawn = 0;
-
-  for (let i = 0; i < chars.length; i += 1) {
-    const testLine = line + chars[i];
-    if (ctx.measureText(testLine).width > maxWidth && line.length > 0) {
-      linesDrawn += 1;
-      if (linesDrawn >= maxLines) {
-        ctx.fillText(`${line.slice(0, -1)}…`, x, currentY);
-        return currentY + lineHeight;
-      }
-      ctx.fillText(line, x, currentY);
-      line = chars[i];
-      currentY += lineHeight;
-    } else {
-      line = testLine;
-    }
-  }
-  if (line) {
-    ctx.fillText(line, x, currentY);
+  for (const row of lines) {
+    ctx.fillText(row, x, currentY);
     currentY += lineHeight;
   }
   return currentY;

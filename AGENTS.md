@@ -5,7 +5,7 @@
 ## 项目概况
 
 - **应用名称**：棱镜人格 · MBTI 深度测评（`prism-mbti` / slug `mbti-test`）
-- **当前版本**：`v1.1.0`（MIT License）
+- **当前版本**：`v1.2.0`（MIT License）
 - **技术栈**：Vite 6 + React 19 + TypeScript + Vitest + sharp（开发期图片处理），纯前端本地离线计算，无后端与隐私上传
 - **在线体验**：https://qazmlp369.github.io/my-products-site/apps/mbti-test/
 - **开源双仓**：
@@ -19,8 +19,8 @@
 - `src/data/portraits.ts` & `public/portraits/*.webp`：16 套独立动漫风格角色立绘（`640×800` WebP，按需加载）；由 `scripts/generate-portraits.mjs` 生成，也可把自定义立绘放入本地忽略目录 `raw-portraits/<type>.jpg|png` 后执行 `npm run portraits:sync` 一键替换。
 - `src/engine/scoring.ts`：7 级李克特连续谱计分、50%~56% 边缘双栖检测、荣格八维活跃度动态估算。
 - `src/engine/telemetry.ts`：纯本地潜意识作答行为观察引擎（停留时长、切屏自动暂停、改选轨迹、最纠结之题、本能之题、动态隐藏称号与时段签文）。
-- `src/engine/poster.ts`：Canvas 2D 异步绘制 `1080×1780` 带人物立绘超清杂志封面 PNG 海报。
-- `src/components/UnmaskCeremony.tsx`：互动式「摘下面具，揭晓真实人格」3D 拖拽/点击揭面仪式。
+- `src/engine/poster.ts`：Canvas 2D 异步绘制 `1080×1780` 带人物立绘超清杂志封面 PNG 海报（内置中文避头尾标点断行引擎 `wrapTextLines`）。
+- `src/components/SichuanOperaMasks.tsx` & `src/components/UnmaskCeremony.tsx`：融合四川元素的「锦官戏台 · 川剧变脸」互动揭晓仪式（4 张原创国潮全脸川剧脸谱、红金折扇与一键水袖三连变脸动效）。
 - `src/components/EasterEggEnvelope.tsx`：文末可拆封火漆信封「潜意识观察档案」彩蛋。
 
 ## 常用命令

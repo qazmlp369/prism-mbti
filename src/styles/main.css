@@ -2284,43 +2284,79 @@ a {
   border-radius: 7px;
 }
 
-/* ===== v1.1.0 互动式「摘下面具」3D 剧场仪式 ===== */
+/* ===== v1.2.0 锦官戏台 · 川剧变脸互动揭面仪式 ===== */
 .ceremony-stage {
   position: relative;
   overflow: hidden;
   border-radius: 32px;
   padding: 28px 28px 36px;
-  background: radial-gradient(circle at 50% 24%, #231D3F 0%, #100E1C 68%, #090811 100%);
+  background:
+    radial-gradient(640px circle at 50% 24%, rgba(185, 28, 28, 0.34) 0%, transparent 62%),
+    radial-gradient(420px circle at 50% 78%, rgba(217, 119, 6, 0.16) 0%, transparent 64%),
+    linear-gradient(162deg, #1B0910 0%, #120912 52%, #0B0810 100%);
   color: #FFFFFF;
   text-align: center;
-  min-height: 650px;
+  min-height: 660px;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: space-between;
-  gap: 20px;
-  box-shadow: 0 28px 70px rgba(10, 8, 22, 0.34);
-  transition: background 0.75s var(--ease);
+  gap: 18px;
+  border: 1px solid rgba(245, 198, 108, 0.22);
+  box-shadow: 0 28px 70px rgba(10, 6, 14, 0.42);
+  transition: background 0.75s var(--ease), border-color 0.6s ease;
 }
 
 .ceremony-stage.phase-revealed {
   background:
-    radial-gradient(640px circle at 50% 34%, color-mix(in srgb, var(--ceremony-accent) 42%, transparent), transparent 68%),
+    radial-gradient(640px circle at 50% 34%, color-mix(in srgb, var(--ceremony-accent) 44%, transparent), transparent 68%),
     linear-gradient(160deg, #121024 0%, var(--ceremony-dark) 56%, #0D0B18 100%);
+  border-color: rgba(255, 255, 255, 0.16);
 }
 
 .ceremony-ambient-glow {
   position: absolute;
-  inset: -40%;
-  background: radial-gradient(circle at 50% 42%, var(--ceremony-accent), transparent 56%);
-  opacity: 0.16;
+  inset: -38%;
+  background: radial-gradient(circle at 50% 42%, var(--mask-spark, #F59E0B), transparent 54%);
+  opacity: 0.15;
   pointer-events: none;
-  transition: opacity 0.8s ease;
+  transition: opacity 0.6s ease, background 0.4s ease;
 }
 
-.ceremony-stage.phase-unmasking .ceremony-ambient-glow,
-.ceremony-stage.phase-revealed .ceremony-ambient-glow {
+.ceremony-stage.phase-changing .ceremony-ambient-glow {
   opacity: 0.34;
+}
+
+.ceremony-stage.phase-revealed .ceremony-ambient-glow {
+  background: radial-gradient(circle at 50% 42%, var(--ceremony-accent), transparent 56%);
+  opacity: 0.34;
+}
+
+/* 两侧极简巴蜀翠竹虚影装饰 */
+.ceremony-bamboo-deco {
+  position: absolute;
+  top: 56px;
+  bottom: 42px;
+  width: 112px;
+  pointer-events: none;
+  opacity: 0.18;
+  transition: opacity 0.6s ease;
+  background-repeat: no-repeat;
+  background-size: contain;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 420' fill='none'%3E%3Cpath d='M36 420 L38 290 L35 160 L40 16' stroke='%23EAB308' stroke-width='2.6' stroke-linecap='round'/%3E%3Cpath d='M32 290 H44 M29 160 H42 M33 78 H45' stroke='%23FEF08A' stroke-width='2.2' stroke-linecap='round'/%3E%3Cpath d='M38 158 C56 144 74 134 90 122 C74 146 58 158 38 162 Z' fill='%23FDE047'/%3E%3Cpath d='M37 166 C56 164 74 166 94 172 C74 178 56 176 37 170 Z' fill='%23F59E0B'/%3E%3Cpath d='M39 82 C58 68 74 56 88 44 C72 68 58 78 39 86 Z' fill='%23FDE047'/%3E%3Cpath d='M36 286 C20 272 10 258 4 244 C18 260 28 272 36 284 Z' fill='%23F59E0B'/%3E%3Cpath d='M37 294 C54 282 72 276 86 274 C68 288 54 294 37 296 Z' fill='%23FDE047'/%3E%3C/svg%3E");
+}
+
+.ceremony-bamboo-deco.left {
+  left: 14px;
+}
+
+.ceremony-bamboo-deco.right {
+  right: 14px;
+  transform: scaleX(-1);
+}
+
+.ceremony-stage.phase-revealed .ceremony-bamboo-deco {
+  opacity: 0.08;
 }
 
 .ceremony-topbar {
@@ -2341,9 +2377,9 @@ a {
 }
 
 .ceremony-skip-btn {
-  border: 1px solid rgba(255, 255, 255, 0.22);
-  background: rgba(255, 255, 255, 0.08);
-  color: rgba(255, 255, 255, 0.84);
+  border: 1px solid rgba(253, 230, 138, 0.28);
+  background: rgba(255, 255, 255, 0.07);
+  color: rgba(255, 247, 237, 0.88);
   border-radius: 999px;
   padding: 5px 13px;
   font-size: 12.5px;
@@ -2353,27 +2389,28 @@ a {
 }
 
 .ceremony-skip-btn:hover {
-  background: rgba(255, 255, 255, 0.18);
+  background: rgba(253, 230, 138, 0.18);
   color: #FFFFFF;
 }
 
 .ceremony-header-copy {
   position: relative;
   z-index: 2;
-  max-width: 600px;
+  max-width: 620px;
 }
 
 .ceremony-prompt-title {
   margin: 0 0 8px;
-  font-size: clamp(20px, 3vw, 27px);
+  font-size: clamp(21px, 3vw, 28px);
   font-weight: 800;
-  letter-spacing: -0.02em;
+  letter-spacing: 0.01em;
+  color: #FFFBEB;
 }
 
 .ceremony-prompt-sub {
   margin: 0;
   font-size: 14px;
-  color: rgba(255, 255, 255, 0.72);
+  color: rgba(254, 243, 199, 0.78);
 }
 
 .ceremony-revealed-head {
@@ -2424,19 +2461,72 @@ a {
 
 .ceremony-portrait-frame {
   position: relative;
-  width: 286px;
+  width: 296px;
   aspect-ratio: 4 / 5;
   border-radius: 26px;
   overflow: hidden;
-  border: 1.5px solid rgba(255, 255, 255, 0.22);
-  background: #141122;
-  box-shadow: 0 26px 64px rgba(0, 0, 0, 0.52);
+  border: 1.5px solid rgba(245, 198, 108, 0.42);
+  background: radial-gradient(circle at 50% 42%, #2B1018 0%, #140A11 72%, #0B070E 100%);
+  box-shadow:
+    0 26px 64px rgba(0, 0, 0, 0.56),
+    inset 0 0 0 1px rgba(254, 240, 138, 0.14);
   transition: transform 0.7s var(--ease), box-shadow 0.7s var(--ease), border-color 0.6s ease;
 }
 
 .ceremony-portrait-frame.is-lit {
-  border-color: rgba(255, 255, 255, 0.52);
-  box-shadow: 0 28px 72px rgba(0, 0, 0, 0.48), 0 0 54px color-mix(in srgb, var(--ceremony-accent) 45%, transparent);
+  border-color: rgba(255, 255, 255, 0.54);
+  box-shadow:
+    0 28px 72px rgba(0, 0, 0, 0.48),
+    0 0 56px color-mix(in srgb, var(--ceremony-accent) 46%, transparent);
+}
+
+/* 锦官戏台四角鎏金回纹装饰 */
+.stage-corner {
+  position: absolute;
+  width: 18px;
+  height: 18px;
+  z-index: 6;
+  pointer-events: none;
+  border-color: rgba(253, 224, 71, 0.68);
+  border-style: solid;
+  border-width: 0;
+  transition: opacity 0.5s ease;
+}
+
+.stage-corner.tl {
+  top: 10px;
+  left: 10px;
+  border-top-width: 2px;
+  border-left-width: 2px;
+  border-top-left-radius: 6px;
+}
+
+.stage-corner.tr {
+  top: 10px;
+  right: 10px;
+  border-top-width: 2px;
+  border-right-width: 2px;
+  border-top-right-radius: 6px;
+}
+
+.stage-corner.bl {
+  bottom: 10px;
+  left: 10px;
+  border-bottom-width: 2px;
+  border-left-width: 2px;
+  border-bottom-left-radius: 6px;
+}
+
+.stage-corner.br {
+  bottom: 10px;
+  right: 10px;
+  border-bottom-width: 2px;
+  border-right-width: 2px;
+  border-bottom-right-radius: 6px;
+}
+
+.ceremony-portrait-frame.is-lit .stage-corner {
+  opacity: 0.36;
 }
 
 .ceremony-portrait-img {
@@ -2445,14 +2535,14 @@ a {
   object-fit: cover;
   object-position: top center;
   display: block;
-  filter: blur(18px) brightness(0.42) saturate(0.35);
-  transform: scale(1.07);
-  transition: filter 0.85s var(--ease), transform 0.9s var(--ease);
+  filter: blur(22px) brightness(0.28) saturate(0.28);
+  transform: scale(1.08);
+  transition: filter 0.72s var(--ease), transform 0.8s var(--ease);
   user-select: none;
   pointer-events: none;
 }
 
-.phase-unmasking .ceremony-portrait-img,
+.ceremony-portrait-frame.is-bursting .ceremony-portrait-img,
 .phase-revealed .ceremony-portrait-img {
   filter: blur(0px) brightness(1) saturate(1.04);
   transform: scale(1);
@@ -2461,7 +2551,7 @@ a {
 .ceremony-portrait-vignette {
   position: absolute;
   inset: 0;
-  background: linear-gradient(180deg, transparent 62%, rgba(10, 8, 20, 0.62) 100%);
+  background: linear-gradient(180deg, rgba(16, 6, 10, 0.16) 0%, transparent 45%, rgba(10, 6, 14, 0.68) 100%);
   pointer-events: none;
 }
 
@@ -2474,7 +2564,7 @@ a {
   justify-content: space-between;
   font-size: 11.5px;
   font-weight: 700;
-  color: rgba(255, 255, 255, 0.9);
+  color: rgba(255, 255, 255, 0.92);
   text-shadow: 0 2px 8px rgba(0, 0, 0, 0.45);
   animation: fadeSlideIn 0.5s var(--ease);
 }
@@ -2482,61 +2572,135 @@ a {
 .ceremony-mask-layer {
   position: absolute;
   inset: 0;
+  z-index: 4;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  padding-bottom: 30px;
-  cursor: grab;
-  touch-action: none;
+  padding-bottom: 26px;
+  cursor: pointer;
   user-select: none;
-  transition: transform 0.35s var(--ease), opacity 0.35s ease;
+  transition: transform 0.25s var(--ease), opacity 0.35s ease;
 }
 
-.ceremony-mask-layer.dragging {
-  cursor: grabbing;
-  transition: none;
+.ceremony-mask-layer:hover:not(.is-changing) .opera-mask-svg {
+  transform: translateY(-4px) scale(1.03);
 }
 
-.ceremony-mask-layer.lifting {
-  animation: maskLiftOff 0.82s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+.ceremony-mask-layer:hover:not(.is-changing) .opera-fan-wrap {
+  transform: rotate(-4deg) scale(1.06);
+}
+
+.ceremony-mask-layer.is-changing {
+  cursor: default;
   pointer-events: none;
 }
 
-@keyframes maskLiftOff {
+.ceremony-mask-layer.burst-out {
+  animation: operaMaskBurst 0.34s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes operaMaskBurst {
   0% {
-    transform: translate3d(0, 0, 0) rotateX(0deg) rotateZ(0deg) scale(1);
+    transform: scale(1);
     opacity: 1;
+    filter: brightness(1.1);
   }
-  38% {
-    transform: translate3d(24px, -46px, 40px) rotateX(20deg) rotateZ(9deg) scale(1.08);
-    opacity: 0.92;
+  45% {
+    transform: scale(1.14) rotateZ(-5deg);
+    opacity: 0.9;
+    filter: brightness(1.65);
   }
   100% {
-    transform: translate3d(110px, -175px, 90px) rotateX(48deg) rotateZ(24deg) scale(0.76);
+    transform: scale(1.36) translateY(-24px) rotateZ(12deg);
     opacity: 0;
+    filter: blur(8px) brightness(2);
   }
 }
 
 .mask-halo-ring {
   position: absolute;
-  width: 210px;
-  height: 210px;
+  width: 224px;
+  height: 224px;
   border-radius: 50%;
-  border: 1.5px solid rgba(230, 198, 124, 0.38);
+  border: 1.5px solid rgba(253, 224, 71, 0.42);
+  box-shadow: 0 0 26px rgba(220, 38, 38, 0.24);
   animation: sealPulse 2.4s ease-out infinite;
   pointer-events: none;
 }
 
-.prism-mask-svg {
-  width: 218px;
-  height: auto;
-  filter: drop-shadow(0 16px 26px rgba(0, 0, 0, 0.58));
-  animation: maskFloat 3.4s ease-in-out infinite;
+/* 竖排朱砂戏印标签 */
+.opera-seal-badge {
+  position: absolute;
+  top: 18px;
+  right: 18px;
+  padding: 6px 5px;
+  border-radius: 7px;
+  background: linear-gradient(180deg, rgba(185, 28, 28, 0.92), rgba(127, 29, 29, 0.96));
+  border: 1px solid rgba(253, 224, 71, 0.7);
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.45);
+  writing-mode: vertical-rl;
+  letter-spacing: 0.16em;
+  font-size: 12px;
+  font-weight: 800;
+  color: #FEF3C7;
+  z-index: 5;
 }
 
-.ceremony-mask-layer.dragging .prism-mask-svg,
-.ceremony-mask-layer.lifting .prism-mask-svg {
+.opera-seal-badge.flash {
+  animation: sealStampIn 0.24s cubic-bezier(0.18, 0.89, 0.32, 1.28) forwards;
+}
+
+@keyframes sealStampIn {
+  0% {
+    transform: scale(1.55) rotate(-10deg);
+    opacity: 0.2;
+  }
+  100% {
+    transform: scale(1) rotate(0deg);
+    opacity: 1;
+  }
+}
+
+.opera-mask-holder {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  will-change: transform, opacity;
+}
+
+.opera-mask-holder.snap-in {
+  animation: operaFaceSnap 0.26s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes operaFaceSnap {
+  0% {
+    transform: scale(0.84) rotateY(-38deg);
+    filter: brightness(1.75) drop-shadow(0 0 26px rgba(253, 224, 71, 0.85));
+    opacity: 0.65;
+  }
+  55% {
+    transform: scale(1.06) rotateY(8deg);
+    filter: brightness(1.2) drop-shadow(0 14px 28px rgba(0, 0, 0, 0.6));
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1) rotateY(0deg);
+    filter: brightness(1) drop-shadow(0 16px 28px rgba(0, 0, 0, 0.62));
+    opacity: 1;
+  }
+}
+
+.opera-mask-svg {
+  width: 214px;
+  height: auto;
+  filter: drop-shadow(0 18px 28px rgba(0, 0, 0, 0.64));
+  animation: maskFloat 3.4s ease-in-out infinite;
+  transition: transform 0.28s var(--ease);
+}
+
+.ceremony-mask-layer.is-changing .opera-mask-svg {
   animation: none;
 }
 
@@ -2545,47 +2709,175 @@ a {
     transform: translateY(0px);
   }
   50% {
-    transform: translateY(-7px);
+    transform: translateY(-6px);
+  }
+}
+
+/* 右下角川剧红金折扇点缀 */
+.opera-fan-wrap {
+  position: absolute;
+  right: 12px;
+  bottom: 52px;
+  width: 82px;
+  transform: rotate(-14deg);
+  transform-origin: 50% 86%;
+  filter: drop-shadow(0 8px 16px rgba(0, 0, 0, 0.55));
+  transition: transform 0.3s var(--ease), opacity 0.25s ease;
+  pointer-events: none;
+  z-index: 5;
+}
+
+.opera-fan-svg {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+.opera-fan-wrap.fan-flick {
+  animation: operaFanSweep 0.38s var(--ease) forwards;
+}
+
+@keyframes operaFanSweep {
+  0% {
+    transform: rotate(-14deg) scale(1);
+    opacity: 1;
+  }
+  45% {
+    transform: translate(-84px, -42px) rotate(-52deg) scale(1.22);
+    opacity: 0.95;
+  }
+  100% {
+    transform: translate(-140px, -68px) rotate(-82deg) scale(0.8);
+    opacity: 0;
+  }
+}
+
+/* 蜀锦水袖拂面流光幕（遮面瞬变核心特效） */
+.opera-sleeve-veil {
+  position: absolute;
+  top: -18%;
+  bottom: -18%;
+  left: -35%;
+  width: 170%;
+  z-index: 8;
+  pointer-events: none;
+  background: var(--sleeve-bg);
+  filter: drop-shadow(0 0 22px rgba(253, 224, 71, 0.55));
+  will-change: transform, opacity;
+}
+
+.opera-sleeve-veil::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    105deg,
+    transparent 36%,
+    rgba(255, 251, 235, 0.72) 50%,
+    transparent 64%
+  );
+}
+
+.opera-sleeve-veil.sweep-right {
+  animation: sleeveSweepRight 0.36s cubic-bezier(0.32, 0.08, 0.24, 1) forwards;
+}
+
+.opera-sleeve-veil.sweep-left {
+  animation: sleeveSweepLeft 0.36s cubic-bezier(0.32, 0.08, 0.24, 1) forwards;
+}
+
+.opera-sleeve-veil.sweep-final {
+  animation: sleeveSweepFinal 0.48s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes sleeveSweepRight {
+  0% {
+    transform: translateX(-105%) skewX(-18deg);
+    opacity: 0.25;
+  }
+  46% {
+    transform: translateX(0%) skewX(-10deg);
+    opacity: 1;
+  }
+  100% {
+    transform: translateX(108%) skewX(-18deg);
+    opacity: 0;
+  }
+}
+
+@keyframes sleeveSweepLeft {
+  0% {
+    transform: translateX(108%) skewX(18deg);
+    opacity: 0.25;
+  }
+  46% {
+    transform: translateX(0%) skewX(10deg);
+    opacity: 1;
+  }
+  100% {
+    transform: translateX(-105%) skewX(18deg);
+    opacity: 0;
+  }
+}
+
+@keyframes sleeveSweepFinal {
+  0% {
+    transform: translate(-96%, 24%) rotate(-14deg) scaleY(1.1);
+    opacity: 0.3;
+  }
+  44% {
+    transform: translate(0%, 0%) rotate(-8deg) scaleY(1.14);
+    opacity: 1;
+  }
+  100% {
+    transform: translate(110%, -32%) rotate(-20deg) scaleY(0.92);
+    opacity: 0;
   }
 }
 
 .mask-touch-pill {
   position: absolute;
-  bottom: 20px;
+  bottom: 16px;
   display: inline-flex;
   align-items: center;
   gap: 7px;
-  padding: 6px 14px;
+  padding: 6px 15px;
   border-radius: 999px;
-  background: rgba(15, 13, 28, 0.72);
-  border: 1px solid rgba(253, 230, 138, 0.34);
+  background: rgba(24, 8, 12, 0.8);
+  border: 1px solid rgba(253, 224, 71, 0.44);
   backdrop-filter: blur(8px);
   font-size: 12px;
-  font-weight: 600;
+  font-weight: 700;
   color: #FEF3C7;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35);
 }
 
 .mask-touch-dot {
   width: 7px;
   height: 7px;
   border-radius: 50%;
-  background: #FDE68A;
-  box-shadow: 0 0 0 4px rgba(253, 230, 138, 0.22);
+  background: #FACC15;
+  box-shadow: 0 0 0 4px rgba(250, 204, 21, 0.26);
 }
 
 .ceremony-shards {
   position: absolute;
   inset: 0;
+  z-index: 7;
   pointer-events: none;
 }
 
 .ceremony-shard {
   position: absolute;
   left: 50%;
-  top: 44%;
+  top: 46%;
   border-radius: 50%;
-  background: radial-gradient(circle, #FFFFFF 0%, #FDE68A 48%, var(--ceremony-accent) 100%);
+  background: radial-gradient(circle, #FFFFFF 0%, #FDE047 50%, var(--ceremony-accent) 100%);
   animation: ceremonySparkFly 0.88s var(--ease) forwards;
+}
+
+.ceremony-shard.is-crimson {
+  background: radial-gradient(circle, #FEF3C7 0%, #EF4444 55%, #991B1B 100%);
 }
 
 @keyframes ceremonySparkFly {
@@ -2607,22 +2899,28 @@ a {
 }
 
 .btn-ceremony-unmask {
-  border: 1px solid rgba(253, 230, 138, 0.45);
-  background: linear-gradient(135deg, rgba(253, 230, 138, 0.24), rgba(167, 139, 250, 0.24));
+  border: 1px solid rgba(253, 224, 71, 0.54);
+  background: linear-gradient(135deg, rgba(185, 28, 28, 0.88) 0%, rgba(217, 119, 6, 0.82) 100%);
   color: #FFFBEB;
   border-radius: 999px;
-  padding: 13px 28px;
+  padding: 13px 30px;
   font-size: 15px;
-  font-weight: 700;
+  font-weight: 800;
+  letter-spacing: 0.02em;
   cursor: pointer;
-  backdrop-filter: blur(10px);
-  transition: transform 0.2s var(--ease), background 0.2s ease, box-shadow 0.2s ease;
+  box-shadow: 0 12px 30px rgba(153, 27, 27, 0.42);
+  transition: transform 0.2s var(--ease), filter 0.2s ease, box-shadow 0.2s ease;
 }
 
 .btn-ceremony-unmask:hover:not(:disabled) {
   transform: translateY(-2px);
-  background: linear-gradient(135deg, rgba(253, 230, 138, 0.34), rgba(167, 139, 250, 0.34));
-  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.3);
+  filter: brightness(1.08);
+  box-shadow: 0 16px 36px rgba(185, 28, 28, 0.55);
+}
+
+.btn-ceremony-unmask:disabled {
+  opacity: 0.9;
+  cursor: default;
 }
 
 .ceremony-revealed-footer {
@@ -2901,11 +3199,22 @@ a {
   }
 
   .ceremony-portrait-frame {
-    width: 244px;
+    width: 252px;
   }
 
-  .prism-mask-svg {
-    width: 192px;
+  .opera-mask-svg {
+    width: 180px;
+  }
+
+  .opera-fan-wrap {
+    width: 68px;
+    right: 8px;
+    bottom: 46px;
+  }
+
+  .ceremony-bamboo-deco {
+    width: 66px;
+    opacity: 0.12;
   }
 
   .lib-detail-banner {
